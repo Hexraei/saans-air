@@ -58,3 +58,12 @@ button[disabled] { opacity: .6; cursor: progress; }
 footer { padding-bottom: 2rem; color: var(--muted); font-size: .85rem; }
 @media (max-width: 520px) { .aqi { flex-direction: column; align-items: flex-start; } .row { flex-direction: column; } }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+.note { display: block; margin-top: .25rem; font-style: italic; }
+.whatif { font-weight: 600; margin-top: .75rem; }
+@media print {
+  #form, .skip, #geo, #print, #status, footer, #whatif { display: none !important; }
+  .card { box-shadow: none; border: 1px solid #999; break-inside: avoid; }
+  a { color: inherit; }
+  a[href]::after { content: " (" attr(href) ")"; font-size: .8em; }
+}

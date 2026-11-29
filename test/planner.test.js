@@ -27,7 +27,7 @@ test("every catalog item has English and Hindi text, and sourced items point at 
 });
 
 test("eligibility follows the air and the household", () => {
-  const ctxOf = (aqi, p) => ({ aqi, sensitive: true, commute: p.commute, cooking: p.home.cooking, purifier: p.home.purifier, windows: p.home.windows, budget: p.budget, window: { start: "13:00", end: "14:00" }, altModes: [1] });
+  const ctxOf = (aqi, p) => ({ aqi, sensitive: true, commute: p.commute, cooking: p.home.cooking, purifier: p.home.purifier, windows: p.home.windows, budget: p.budget, window: { start: "13:00", end: "14:00" }, windowLower: true, altModes: [1] });
   const bad = eligible(ctxOf(228, mkProfile())).map((a) => a.id);
   assert.ok(bad.includes("r-close-windows") && bad.includes("i-clean-room") && bad.includes("i-diy-fan-filter"));
   assert.ok(!bad.includes("i-run-purifier") && !bad.includes("i-buy-cleaner"));
@@ -98,4 +98,15 @@ test("model input lists only eligible ids and keeps the question inside the data
   for (const id of userContent.match(/"id":"[a-z-]+"/g)) assert.ok(BY_ID.has(id.slice(6, -1)));
   assert.throws(() => parseModel("junk"));
   assert.throws(() => parseModel('{"headline":"x"}'));
+});
+
+test("cleaner-window advice only appears when the AQI in that window is also lower", () => {
+  const air = mkAir(228);
+  air.hourly = [{ time: "2026-11-30T13:00", us_aqi: 238, pm2_5: 60 }, { time: "2026-11-30T14:00", us_aqi: 238, pm2_5: 60 }];
+  const p = mkProfile();
+  const plan = assemble({ air, profile: p, impact: commuteAlternatives(p.commute), model: null });
+  assert.ok(!plan.routine.some((a) => a.id === "r-shift-trips"));
+  air.hourly = [{ time: "2026-11-30T13:00", us_aqi: 150, pm2_5: 40 }, { time: "2026-11-30T14:00", us_aqi: 150, pm2_5: 40 }];
+  const plan2 = assemble({ air, profile: p, impact: commuteAlternatives(p.commute), model: null });
+  assert.ok(plan2.routine.some((a) => a.id === "r-shift-trips"));
 });
