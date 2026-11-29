@@ -102,6 +102,9 @@
         <textarea id="question" name="question" rows="2" maxlength="300" placeholder="Is it safe for the kids to play outside this evening?"></textarea>
       </div>
 
+      <label class="check"><input type="checkbox" name="useai" checked aria-describedby="ai-disclosure"> Personalise with Gemini</label>
+      <p class="hint" id="ai-disclosure">If ticked, your city, household answers, commute, cooking, budget and question are sent to Google's Gemini API. On Google's free tier, prompts may be used to improve Google products. Do not type names, addresses or health details. Untick to get the same vetted plan with nothing sent to Gemini.</p>
+
       <button type="submit" id="go">Make my plan</button>
     </form>
 

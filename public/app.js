@@ -3,7 +3,8 @@ const $ = (id) => document.getElementById(id);
 const form = $("form");
 let coords = null;
 let lastLang = "en";
-let lastMode = "none"; // set when the user picks "Use my location"
+let lastMode = "none";
+let lastUseAi = true; // set when the user picks "Use my location"
 
 const AQI_COLORS = [
   [50, "--aqi-good"], [100, "--aqi-mod"], [150, "--aqi-usg"], [200, "--aqi-bad"], [300, "--aqi-vbad"], [Infinity, "--aqi-haz"],
@@ -91,7 +92,7 @@ function render({ air, impact, plan, source, model }) {
 
   const L = UI[plan.lang] ?? UI.en;
   const src = $("source");
-  src.textContent = source === "ai" ? L.ai(model) : L.rules;
+  src.textContent = source === "ai" ? L.ai(model) : (lastUseAi ? L.rules : L.noAi);
   src.classList.toggle("rules", source !== "ai");
   $("p-head").textContent = plan.headline;
   $("p-risk").textContent = plan.summary;
@@ -118,6 +119,7 @@ const UI = {
   en: {
     ai: (m) => `Actions come from a vetted list with sources. Gemini (${m}) picked and personalised them from the data above.`,
     rules: "Rule-based plan: the AI service was unavailable. The same vetted actions are shown without personal notes.",
+    noAi: "AI personalisation was switched off, so nothing was sent to Gemini. These are the vetted actions without personal notes.",
     question: "Your question", routine: "Your day", indoor: "Cleaner air at home", swaps: "Sustainable swaps",
     print: "Print or save this plan", forYou: "For your household", source: "Source", assumption: "Assumption-based estimate, see the numbers below.",
     whatif: "What if you travelled differently?", commuteBy: "Commute by", hours: "Hour by hour",
@@ -129,6 +131,7 @@ const UI = {
   hi: {
     ai: (m) => `क्रियाएं स्रोतों वाली जांची हुई सूची से हैं। ऊपर के आंकड़ों से Gemini (${m}) ने उन्हें चुना और आपके घर के अनुसार जोड़ा।`,
     rules: "नियम-आधारित योजना: AI सेवा उपलब्ध नहीं थी। वही जांची हुई क्रियाएं बिना व्यक्तिगत टिप्पणी के दिखाई गई हैं।",
+    noAi: "AI वैयक्तिकरण बंद था, इसलिए Gemini को कुछ नहीं भेजा गया। ये बिना व्यक्तिगत टिप्पणी की जांची हुई क्रियाएं हैं।",
     question: "आपका प्रश्न", routine: "आपका दिन", indoor: "घर में साफ़ हवा", swaps: "टिकाऊ बदलाव",
     print: "यह योजना प्रिंट या सेव करें", forYou: "आपके घर के लिए", source: "स्रोत", assumption: "अनुमान पर आधारित आकलन, नीचे के आंकड़े देखें।",
     whatif: "यात्रा का तरीका बदलें तो?", commuteBy: "आने-जाने का साधन", hours: "घंटे के हिसाब से",
@@ -219,6 +222,7 @@ function buildRequest() {
       home: { cooking: f.get("cooking"), purifier: f.has("purifier"), windows: f.get("windows") },
       budget: f.get("budget"),
       lang: f.get("lang") === "hi" ? "hi" : "en",
+      useAi: f.has("useai"),
       question: String(f.get("question") || "").trim(),
     },
   };
@@ -228,6 +232,7 @@ form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const body = buildRequest();
   lastLang = body.profile.lang;
+  lastUseAi = body.profile.useAi;
   lastMode = body.profile.commute.mode;
   if (!body.location.city && body.location.lat === undefined) {
     setStatus("Enter a city or area first.", true);

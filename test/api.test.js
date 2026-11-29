@@ -109,3 +109,13 @@ test("oversized request bodies are rejected", async () => {
   const r = await run(plan, { method: "POST", url: "/api/plan", body: big });
   assert.equal(r.status, 413);
 });
+
+test("useAi=false never calls Gemini and returns the rules plan", async () => {
+  let called = 0;
+  const { plan } = createHandlers({ fetchImpl: fakeFetch([]), gemini: async () => { called++; return { text: goodModel, model: "m" }; } });
+  const r = await run(plan, { method: "POST", url: "/api/plan", body: { location: { city: "Delhi" }, profile: { ...profile, useAi: false } } });
+  assert.equal(r.status, 200);
+  assert.equal(called, 0);
+  assert.equal(r.json.source, "rules");
+  assert.equal(r.json.model, null);
+});
