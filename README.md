@@ -8,7 +8,7 @@ Built for PromptWars Virtual, Challenge 6 (urban air quality assistant). Live de
 
 1. `/api/air` geocodes the place and fetches modelled air quality from Open-Meteo (CAMS data). These are modelled values on a coarse grid, not readings from a nearby monitor.
 2. `lib/aqi.js` maps PM2.5 and PM10 to a US AQI category.
-3. `lib/catalog.js` holds 15 vetted actions in English and Hindi. 11 point to a source page (US EPA, AirNow, WHO) whose text was read. 4 have no source and are labelled "assumption-based" in the UI.
+3. `lib/catalog.js` holds 15 actions in English and Hindi. 11 point to a source page (US EPA, AirNow, WHO) whose text was read. 4 have no source and are labelled "assumption-based" in the UI.
 4. `lib/planner.js` picks the eligible actions for the household. With Gemini on, `gemini-3.5-flash-lite` only chooses catalog ids and writes a short note per action, a headline, a summary and an answer to the optional question. Anything containing a number not present in the input, a health-certainty phrase or a code-style field name is dropped and the catalog text is used instead.
 5. `lib/impact.js` computes the commute figures with fixed rounded factors. The -30% to +30% band is an illustrative assumption, not a measured uncertainty.
 

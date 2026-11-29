@@ -3,21 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Saans: your daily plan for smoggy air</title>
-  <meta name="description" content="Enter your city and household. Saans reads today's air quality and writes a daily routine, indoor air hacks and cleaner commute swaps for you.">
+  <title>Saans: an air quality plan for your home</title>
+  <meta name="description" content="Type your city and a few details about your home. Saans checks today's air quality and gives you a plan for the day.">
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/pico.min.css">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
     <h1>Saans</h1>
-    <p>Today's air quality, turned into a plan for your household.</p>
+    <p>Check the air where you live and get a plan for the day.</p>
   </header>
 
-  <main id="main">
+  <main id="main" class="layout">
     <form id="form" class="card" novalidate>
-      <h2>About you</h2>
+      <h2>Your details</h2>
 
       <div class="field">
         <label for="place">City or area</label>
@@ -35,7 +36,7 @@
         <label class="check"><input type="checkbox" name="respiratory"> Someone with a lung or heart condition</label>
       </fieldset>
 
-      <div class="grid">
+      <div class="grid g1">
         <div class="field">
           <label for="mode">How you commute</label>
           <select id="mode" name="mode">
@@ -59,7 +60,7 @@
         </div>
       </div>
 
-      <div class="grid">
+      <div class="grid g2">
         <div class="field">
           <label for="cooking">Cooking fuel</label>
           <select id="cooking" name="cooking">
@@ -102,13 +103,15 @@
         <textarea id="question" name="question" rows="2" maxlength="300" placeholder="Example: Can I air the kitchen after cooking?"></textarea>
       </div>
 
-      <label class="check"><input type="checkbox" name="useai" aria-describedby="ai-disclosure"> Personalise with Gemini (optional, off by default)</label>
-      <p class="hint" id="ai-disclosure">Off: nothing is sent to Gemini and you get the vetted plan from rules. If you tick it, your city, commute, cooking, windows, budget and your question are sent to Google's Gemini API. Household members are sent only as one broad yes/no for children, older adults or a lung or heart condition, never which one. On Google's free tier, prompts may be used to improve Google products. Do not type names, addresses or health details in the question box.</p>
+      <label class="check"><input type="checkbox" name="useai" aria-describedby="ai-disclosure"> Use Gemini to write household notes (off by default)</label>
+      <p class="hint" id="ai-disclosure">Off means nothing is sent to Gemini and you get the standard plan. If you turn it on, we send Google's Gemini API your city, commute, cooking, windows, budget and your question. Who lives at home goes as one yes or no, never which person or condition. On Google's free tier, prompts may be used to improve Google products. Please leave names, addresses and health details out of the question box.</p>
 
       <button type="submit" id="go">Make my plan</button>
     </form>
 
+    <div class="out">
     <p id="status" role="status" aria-live="polite" class="status"></p>
+    <p class="empty">Your plan shows up here.</p>
 
     <section id="results" hidden aria-labelledby="r-title">
       <h2 id="r-title" class="sr">Your results</h2>
@@ -165,6 +168,7 @@
 
       <p class="hint" id="p-watch"></p>
     </section>
+    </div>
   </main>
 
   <footer>
