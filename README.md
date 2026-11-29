@@ -6,11 +6,11 @@ Built for PromptWars Virtual, Challenge 6 (urban air quality assistant). Live de
 
 ## How it works
 
-1. `/api/air` geocodes the place and fetches modelled air quality from Open-Meteo (CAMS data). These are modelled values on a coarse grid, not readings from a nearby monitor.
+1. `/api/air` geocodes the place and fetches modelled air quality from Open-Meteo (CAMS data). The values are modelled on a coarse grid, and local readings can differ.
 2. `lib/aqi.js` maps PM2.5 and PM10 to a US AQI category.
 3. `lib/catalog.js` holds 15 actions in English and Hindi. 11 point to a source page (US EPA, AirNow, WHO) whose text was read. 4 have no source and are labelled "assumption-based" in the UI.
 4. `lib/planner.js` picks the eligible actions for the household. With Gemini on, `gemini-3.5-flash-lite` only chooses catalog ids and writes a short note per action, a headline, a summary and an answer to the optional question. Anything containing a number not present in the input, a health-certainty phrase or a code-style field name is dropped and the catalog text is used instead.
-5. `lib/impact.js` computes the commute figures with fixed rounded factors. The -30% to +30% band is an illustrative assumption, not a measured uncertainty.
+5. `lib/impact.js` computes the commute figures with fixed rounded factors. The -30% to +30% band is an illustrative assumption with no measured basis.
 
 ## Gemini use and data
 
@@ -18,17 +18,17 @@ Gemini is optional and off by default. When ticked, these are sent to Google's G
 
 ## Security
 
-- `GEMINI_API_KEY` is a server-side secret on the host. It is never sent to the browser.
+- `GEMINI_API_KEY` is a server-side secret on the host. It stays on the server.
 - Input is validated and length-limited (`lib/validate.js`). The page writes with `textContent`. A strict CSP is set in `public/_headers`.
 - Prompt injection stays inside a data block. A test covers it.
-- The rate limit is 8 plan requests per minute per IP, best effort and in memory. It is not a spend cap.
+- The rate limit is 8 plan requests per minute per IP, best effort and in memory. It does not cap spend.
 
 ## Limits
 
 - Air data is modelled and can differ from a street-level monitor.
-- The lowest-PM2.5 window is a comparison of fine particles only. AQI can stay high, so it does not mean the air is safe.
+- The lowest-PM2.5 window is a comparison of fine particles only. AQI can stay high in that window, so check it for the same hours.
 - Only the plan text is in Hindi. Form labels and the AQI card stay in English.
-- General guidance, not medical advice.
+- General guidance for households. Medical questions go to a clinician.
 - Accessibility: automated axe-core checks show no violations on the results view, and the page works by keyboard and at 375px width. It has not been tested with a screen reader or on real phones.
 
 ## Run
