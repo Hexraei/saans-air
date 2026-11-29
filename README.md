@@ -4,6 +4,18 @@ Saans turns today's air quality for a place into a plan for a household: a daily
 
 Built for PromptWars Virtual, Challenge 6 (urban air quality assistant). Live demo: https://saans-air.pages.dev
 
+## Challenge 6 requirements
+
+| Requirement in the brief | Where it is |
+| --- | --- |
+| GenAI-powered assistant | Optional Gemini step in `lib/gemini.js` and `lib/planner.js` |
+| Families and communities | Household options (children, older adults, lung or heart condition) and a plan per household |
+| Low-emission daily routines | "Your day" actions and the commute what-if in `lib/impact.js` |
+| Indoor air quality hacks | "Cleaner air at home" actions in `lib/catalog.js`, 11 of 15 linked to US EPA, AirNow or WHO pages |
+| Sustainable alternatives | "Swaps that cut emissions" with a CO2 range for every commute mode |
+| Location and lifestyle | City or device location, commute, cooking fuel, windows, budget |
+| Direct impact of choices | Per-year CO2 comparison and the hourly PM2.5 chart with the lowest window marked |
+
 ## How it works
 
 1. `/api/air` geocodes the place and fetches modelled air quality from Open-Meteo (CAMS data). The values are modelled on a coarse grid, and local readings can differ.
@@ -32,6 +44,8 @@ Gemini is optional and off by default. When ticked, these are sent to Google's G
 - Accessibility: automated axe-core checks show no violations on the results view, and the page works by keyboard and at 375px width. It has not been tested with a screen reader or on real phones.
 
 ## Run
+
+`npm run build` writes `dist/` (static files plus the Cloudflare Pages worker). `dist/` is not tracked.
 
 ```
 npm test
