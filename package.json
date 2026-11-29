@@ -1,0 +1,13 @@
+{
+  "name": "saans-air",
+  "version": "1.0.0",
+  "description": "Saans: a GenAI assistant that turns live urban air quality into a personal daily routine, indoor air hacks and sustainable swaps.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node dev-server.mjs",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "license": "MIT"
+}
