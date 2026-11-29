@@ -14,7 +14,7 @@ Built for PromptWars Virtual, Challenge 6 (urban air quality assistant). Live de
 
 ## Gemini use and data
 
-Gemini is optional and off by default. When ticked, these are sent to Google's Gemini API: the city, one broad yes/no for sensitive household members (never which one), commute, cooking, windows, budget and the question text. On Google's free tier prompts may be used to improve Google products, and the UI says so. With the box unticked, nothing is sent and the same vetted plan comes from rules.
+Gemini is optional and off by default. When ticked, these are sent to Google's Gemini API: the city, one broad yes/no for sensitive household members (never which one), commute, cooking, windows, budget and the question text. On Google's free tier prompts may be used to improve Google products, and the UI says so. With the box unticked, nothing is sent and you get the standard plan.
 
 ## Security
 
