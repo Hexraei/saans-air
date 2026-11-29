@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saans: your daily plan for smoggy air</title>
+  <meta name="description" content="Enter your city and household. Saans reads today's air quality and writes a daily routine, indoor air hacks and cleaner commute swaps for you.">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <h1>Saans</h1>
+    <p>Today's air quality, turned into a plan for your household.</p>
+  </header>
+
+  <main id="main">
+    <form id="form" class="card" novalidate>
+      <h2>About you</h2>
+
+      <div class="field">
+        <label for="place">City or area</label>
+        <div class="row">
+          <input id="place" name="place" type="text" autocomplete="off" maxlength="80" placeholder="Delhi" required>
+          <button type="button" id="geo" class="ghost">Use my location</button>
+        </div>
+        <p class="hint" id="place-hint">Add a state or country if the wrong place comes up, for example "Springfield, Illinois".</p>
+      </div>
+
+      <fieldset>
+        <legend>Who is at home</legend>
+        <label class="check"><input type="checkbox" name="children"> Children</label>
+        <label class="check"><input type="checkbox" name="elderly"> Older adults</label>
+        <label class="check"><input type="checkbox" name="respiratory"> Someone with a lung or heart condition</label>
+      </fieldset>
+
+      <div class="grid">
+        <div class="field">
+          <label for="mode">How you commute</label>
+          <select id="mode" name="mode">
+            <option value="none">I do not commute</option>
+            <option value="two_wheeler" selected>Two-wheeler</option>
+            <option value="car">Car</option>
+            <option value="auto_rickshaw">Auto-rickshaw</option>
+            <option value="bus">Bus</option>
+            <option value="metro">Metro or train</option>
+            <option value="cycle">Cycle</option>
+            <option value="walk">Walk</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="km">One-way distance (km)</label>
+          <input id="km" name="km" type="number" min="0" max="200" step="0.5" value="10" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="days">Days per week</label>
+          <input id="days" name="days" type="number" min="0" max="7" step="1" value="5" inputmode="numeric">
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="cooking">Cooking fuel</label>
+          <select id="cooking" name="cooking">
+            <option value="lpg" selected>LPG</option>
+            <option value="induction">Induction</option>
+            <option value="electric">Electric</option>
+            <option value="biomass">Wood or dung cake</option>
+            <option value="kerosene">Kerosene</option>
+            <option value="none">Do not cook at home</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="windows">Windows usually</label>
+          <select id="windows" name="windows">
+            <option value="open">Open</option>
+            <option value="mostly_closed" selected>Mostly closed</option>
+            <option value="ac">Closed with AC</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="budget">Budget for air fixes</label>
+          <select id="budget" name="budget">
+            <option value="free">Free only</option>
+            <option value="low" selected>Low (under Rs 1,500)</option>
+            <option value="medium">Medium</option>
+            <option value="high">Flexible</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="check"><input type="checkbox" name="purifier"> I already have an air purifier</label>
+
+      <div class="field">
+        <label for="question">Anything specific? <span class="opt">(optional)</span></label>
+        <textarea id="question" name="question" rows="2" maxlength="300" placeholder="Is it safe for the kids to play outside this evening?"></textarea>
+      </div>
+
+      <button type="submit" id="go">Make my plan</button>
+    </form>
+
+    <p id="status" role="status" aria-live="polite" class="status"></p>
+
+    <section id="results" hidden aria-labelledby="r-title">
+      <h2 id="r-title" class="sr">Your results</h2>
+
+      <div class="card aqi" id="aqi-card">
+        <div class="aqi-badge" id="aqi-badge" aria-hidden="true"><span id="aqi-num"></span><small>US AQI</small></div>
+        <div>
+          <h3 id="aqi-place"></h3>
+          <p id="aqi-cat" class="cat"></p>
+          <p id="aqi-poll" class="poll"></p>
+          <p id="aqi-note" class="hint"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Next 24 hours (fine particles, PM2.5)</h3>
+        <div id="chart" role="img" aria-label=""></div>
+        <p id="chart-text" class="hint"></p>
+      </div>
+
+      <div class="card plan">
+        <p id="source" class="source"></p>
+        <h3 id="p-head"></h3>
+        <p id="p-risk"></p>
+        <p id="p-qa" class="qa" hidden></p>
+
+        <h4>Your day</h4>
+        <ol id="p-routine" class="steps"></ol>
+
+        <h4>Cleaner air at home</h4>
+        <ul id="p-indoor" class="steps"></ul>
+
+        <h4>Sustainable swaps</h4>
+        <ul id="p-swaps" class="steps"></ul>
+        <table id="impact" class="impact" hidden>
+          <caption>Your commute, calculated (not written by the AI)</caption>
+          <thead><tr><th scope="col">Option</th><th scope="col">kg CO2e per year</th><th scope="col">Saved vs now</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="impact-note" class="hint"></p>
+
+        <h4>Keep in mind</h4>
+        <ul id="p-watch" class="plain"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Air data: <a href="https://open-meteo.com/en/docs/air-quality-api" rel="noopener">Open-Meteo</a> (CAMS model). It is a modelled estimate, not a nearby monitor reading. AQI categories follow the US EPA scale. Not medical advice.</p>
+  </footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

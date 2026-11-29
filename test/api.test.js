@@ -10,10 +10,8 @@ const airJson = {
   hourly: { time: times, us_aqi: times.map(() => 200), pm2_5: times.map((_, i) => 60 + (i % 24)) },
 };
 const goodModel = JSON.stringify({
-  headline: "h", risk_summary: "r",
-  routine: [{ when: "Morning", action: "a", why: "w" }],
-  indoor: [{ action: "a", cost: "free", why: "w" }],
-  swaps: [], watch_outs: [],
+  headline: "Very unhealthy air today", summary: "Keep it indoors where you can.",
+  picks: [{ id: "i-clean-room", note: "Use the room your children sleep in." }],
 });
 
 function fakeFetch(calls) {
