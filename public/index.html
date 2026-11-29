@@ -99,11 +99,11 @@
 
       <div class="field">
         <label for="question">Anything specific? <span class="opt">(optional)</span></label>
-        <textarea id="question" name="question" rows="2" maxlength="300" placeholder="Is it safe for the kids to play outside this evening?"></textarea>
+        <textarea id="question" name="question" rows="2" maxlength="300" placeholder="Example: Can I air the kitchen after cooking?"></textarea>
       </div>
 
-      <label class="check"><input type="checkbox" name="useai" checked aria-describedby="ai-disclosure"> Personalise with Gemini</label>
-      <p class="hint" id="ai-disclosure">If ticked, your city, household answers, commute, cooking, budget and question are sent to Google's Gemini API. On Google's free tier, prompts may be used to improve Google products. Do not type names, addresses or health details. Untick to get the same vetted plan with nothing sent to Gemini.</p>
+      <label class="check"><input type="checkbox" name="useai" aria-describedby="ai-disclosure"> Personalise with Gemini (optional, off by default)</label>
+      <p class="hint" id="ai-disclosure">Off: nothing is sent to Gemini and you get the vetted plan from rules. If you tick it, your city, commute, cooking, windows, budget and your question are sent to Google's Gemini API. Household members are sent only as one broad yes/no for children, older adults or a lung or heart condition, never which one. On Google's free tier, prompts may be used to improve Google products. Do not type names, addresses or health details in the question box.</p>
 
       <button type="submit" id="go">Make my plan</button>
     </form>

@@ -4,7 +4,7 @@ const form = $("form");
 let coords = null;
 let lastLang = "en";
 let lastMode = "none";
-let lastUseAi = true; // set when the user picks "Use my location"
+let lastUseAi = false; // set when the user picks "Use my location"
 
 const AQI_COLORS = [
   [50, "--aqi-good"], [100, "--aqi-mod"], [150, "--aqi-usg"], [200, "--aqi-bad"], [300, "--aqi-vbad"], [Infinity, "--aqi-haz"],
@@ -85,7 +85,7 @@ function render({ air, impact, plan, source, model }) {
 
   renderChart(air.hourly);
   const w = air.cleanestWindow, x = air.worstWindow;
-  const text = w ? `Cleanest two hours: ${hhmm(w.start)} to ${hhmm(w.end)} (average PM2.5 ${w.meanPm25}). ` : "";
+  const text = w ? `Lowest PM2.5 two hours: ${hhmm(w.start)} to ${hhmm(w.end)} (average PM2.5 ${w.meanPm25}). This is the lowest fine-particle window only. The AQI can stay high, so it does not mean the air is safe. ` : "";
   const t2 = x ? `Worst two hours: ${hhmm(x.start)} to ${hhmm(x.end)} (average PM2.5 ${x.meanPm25}).` : "";
   $("chart-text").textContent = text + t2;
   $("chart").setAttribute("aria-label", `Hourly PM2.5 for the next 24 hours. ${text}${t2}`);
@@ -126,7 +126,7 @@ const UI = {
     hoursNote: "Modelled values from Open-Meteo (CAMS). Compare hours with each other. Local air and traffic can differ, so this is not a promise that any hour is safe.",
     lower: "lower", higher: "higher", similar: "about the same", now: "Now", time: "Time",
     watch: "General guidance, not medical advice. Follow your clinician's advice for lung or heart conditions.",
-    perYear: "kg CO2e per year", range: "Range", vsNow: "versus your current mode", same: "No change from your current mode.", less: "less", more: "more", model: "Modelled estimate",
+    perYear: "kg CO2e per year", range: "Illustrative range", rangeNote: "This band is an assumption for illustration, not a measured or validated uncertainty.", vsNow: "versus your current mode", same: "No change from your current mode.", less: "less", more: "more", model: "Modelled estimate",
   },
   hi: {
     ai: (m) => `क्रियाएं स्रोतों वाली जांची हुई सूची से हैं। ऊपर के आंकड़ों से Gemini (${m}) ने उन्हें चुना और आपके घर के अनुसार जोड़ा।`,
@@ -138,7 +138,7 @@ const UI = {
     hoursNote: "Open-Meteo (CAMS) के मॉडल वाले आंकड़े। घंटों की आपस में तुलना करें। स्थानीय हवा और ट्रैफ़िक अलग हो सकते हैं, इसलिए किसी घंटे को सुरक्षित मानने का वादा नहीं है।",
     lower: "कम", higher: "ज़्यादा", similar: "लगभग बराबर", now: "अभी", time: "समय",
     watch: "यह सामान्य मार्गदर्शन है, चिकित्सा सलाह नहीं। फेफड़े या हृदय की समस्या में अपने डॉक्टर की सलाह मानें।",
-    perYear: "किग्रा CO2e प्रति वर्ष", range: "दायरा", vsNow: "आपके मौजूदा साधन के मुकाबले", same: "मौजूदा साधन से कोई बदलाव नहीं।", less: "कम", more: "ज़्यादा", model: "मॉडल अनुमान",
+    perYear: "किग्रा CO2e प्रति वर्ष", range: "उदाहरण दायरा", rangeNote: "यह दायरा केवल उदाहरण के लिए एक अनुमान है, मापा या जांचा गया अनिश्चितता-मान नहीं।", vsNow: "आपके मौजूदा साधन के मुकाबले", same: "मौजूदा साधन से कोई बदलाव नहीं।", less: "कम", more: "ज़्यादा", model: "मॉडल अनुमान",
   },
 };
 
@@ -185,7 +185,7 @@ function renderWhatIf(plan, impact, L) {
   };
   sel.onchange = update;
   update();
-  $("impact-note").textContent = `${impact.note} ${L.range}: -30% to +30%.`;
+  $("impact-note").textContent = `${impact.note} ${L.range}: -30% to +30%. ${L.rangeNote}`;
 }
 
 function renderHours(air, L) {

@@ -110,3 +110,15 @@ test("cleaner-window advice only appears when the AQI in that window is also low
   const plan2 = assemble({ air, profile: p, impact: commuteAlternatives(p.commute), model: null });
   assert.ok(plan2.routine.some((a) => a.id === "r-shift-trips"));
 });
+
+import { buildData } from "../lib/prompt.js";
+test("Gemini input carries one broad sensitive flag, never which condition", () => {
+  const data = buildData({
+    air: { place: { name: "X" }, observedAt: "t", current: { usAqi: 150, pm2_5: 50, pm10: 60 }, cleanestWindow: null },
+    profile: { lang: "en", household: { children: false, elderly: false, respiratory: true }, commute: {}, home: {}, budget: "free", question: null },
+    candidates: [], impactFacts: {},
+  });
+  const text = JSON.stringify(data);
+  assert.equal(data.household_has_sensitive_members, true);
+  assert.ok(!/respiratory|elderly|children/.test(text));
+});
