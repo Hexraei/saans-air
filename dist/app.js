@@ -41,10 +41,10 @@ function stepItem(lead, action, why) {
 function renderChart(hourly, win) {
   const vals = hourly.map((h) => h.pm2_5);
   const max = Math.max(1, ...vals.filter((v) => typeof v === "number"));
-  const W = 720, H = 150, pad = 18, bw = (W - pad * 2) / hourly.length;
+  const W = 720, H = 150, pad = 14, bw = (W - pad * 2) / hourly.length;
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", `0 0 ${W} ${H + 22}`);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H + 30}`);
   svg.setAttribute("aria-hidden", "true");
   if (win) {
     const i0 = hourly.findIndex((h) => h.time >= win.start), i1 = hourly.findIndex((h) => h.time > win.end);
@@ -53,7 +53,7 @@ function renderChart(hourly, win) {
       const band = document.createElementNS(NS, "rect");
       band.setAttribute("x", pad + i0 * bw - 2); band.setAttribute("y", 0);
       band.setAttribute("width", (last - i0) * bw + 2); band.setAttribute("height", H + 2); band.setAttribute("rx", 6);
-      band.setAttribute("fill", "#ffffff"); band.setAttribute("fill-opacity", ".14");
+      band.setAttribute("fill", "#2d5b4e"); band.setAttribute("fill-opacity", ".16"); band.setAttribute("stroke", "#2d5b4e"); band.setAttribute("stroke-width", "1.5");
       svg.append(band);
     }
   }
@@ -71,9 +71,10 @@ function renderChart(hourly, win) {
     if (i % 4 === 0) {
       const t = document.createElementNS(NS, "text");
       t.setAttribute("x", pad + i * bw);
-      t.setAttribute("y", H + 16);
-      t.setAttribute("font-size", "11");
-      t.setAttribute("fill", "#bcd3c8");
+      t.setAttribute("y", H + 22);
+      t.setAttribute("font-size", "15");
+      t.setAttribute("font-weight", "600");
+      t.setAttribute("fill", "#26231f");
       t.textContent = hhmm(h.time);
       svg.append(t);
     }
