@@ -3,7 +3,8 @@ const $ = (id) => document.getElementById(id);
 const form = $("form");
 let coords = null;
 let lastLang = "en";
-let lastMode = "none"; // set when the user picks "Use my location"
+let lastMode = "none";
+let lastUseAi = false; // set when the user picks "Use my location"
 
 const AQI_COLORS = [
   [50, "--aqi-good"], [100, "--aqi-mod"], [150, "--aqi-usg"], [200, "--aqi-bad"], [300, "--aqi-vbad"], [Infinity, "--aqi-haz"],
@@ -84,14 +85,14 @@ function render({ air, impact, plan, source, model }) {
 
   renderChart(air.hourly);
   const w = air.cleanestWindow, x = air.worstWindow;
-  const text = w ? `Cleanest two hours: ${hhmm(w.start)} to ${hhmm(w.end)} (average PM2.5 ${w.meanPm25}). ` : "";
+  const text = w ? `Lowest PM2.5 two hours: ${hhmm(w.start)} to ${hhmm(w.end)} (average PM2.5 ${w.meanPm25}). This is the lowest fine-particle window only. The AQI can stay high, so it does not mean the air is safe. ` : "";
   const t2 = x ? `Worst two hours: ${hhmm(x.start)} to ${hhmm(x.end)} (average PM2.5 ${x.meanPm25}).` : "";
   $("chart-text").textContent = text + t2;
   $("chart").setAttribute("aria-label", `Hourly PM2.5 for the next 24 hours. ${text}${t2}`);
 
   const L = UI[plan.lang] ?? UI.en;
   const src = $("source");
-  src.textContent = source === "ai" ? L.ai(model) : L.rules;
+  src.textContent = source === "ai" ? L.ai(model) : (lastUseAi ? L.rules : L.noAi);
   src.classList.toggle("rules", source !== "ai");
   $("p-head").textContent = plan.headline;
   $("p-risk").textContent = plan.summary;
@@ -118,24 +119,26 @@ const UI = {
   en: {
     ai: (m) => `Actions come from a vetted list with sources. Gemini (${m}) picked and personalised them from the data above.`,
     rules: "Rule-based plan: the AI service was unavailable. The same vetted actions are shown without personal notes.",
+    noAi: "AI personalisation was switched off, so nothing was sent to Gemini. These are the vetted actions without personal notes.",
     question: "Your question", routine: "Your day", indoor: "Cleaner air at home", swaps: "Sustainable swaps",
     print: "Print or save this plan", forYou: "For your household", source: "Source", assumption: "Assumption-based estimate, see the numbers below.",
     whatif: "What if you travelled differently?", commuteBy: "Commute by", hours: "Hour by hour",
     hoursNote: "Modelled values from Open-Meteo (CAMS). Compare hours with each other. Local air and traffic can differ, so this is not a promise that any hour is safe.",
     lower: "lower", higher: "higher", similar: "about the same", now: "Now", time: "Time",
     watch: "General guidance, not medical advice. Follow your clinician's advice for lung or heart conditions.",
-    perYear: "kg CO2e per year", range: "Range", vsNow: "versus your current mode", same: "No change from your current mode.", less: "less", more: "more", model: "Modelled estimate",
+    perYear: "kg CO2e per year", range: "Illustrative range", rangeNote: "This band is an assumption for illustration, not a measured or validated uncertainty.", vsNow: "versus your current mode", same: "No change from your current mode.", less: "less", more: "more", model: "Modelled estimate",
   },
   hi: {
     ai: (m) => `क्रियाएं स्रोतों वाली जांची हुई सूची से हैं। ऊपर के आंकड़ों से Gemini (${m}) ने उन्हें चुना और आपके घर के अनुसार जोड़ा।`,
     rules: "नियम-आधारित योजना: AI सेवा उपलब्ध नहीं थी। वही जांची हुई क्रियाएं बिना व्यक्तिगत टिप्पणी के दिखाई गई हैं।",
+    noAi: "AI वैयक्तिकरण बंद था, इसलिए Gemini को कुछ नहीं भेजा गया। ये बिना व्यक्तिगत टिप्पणी की जांची हुई क्रियाएं हैं।",
     question: "आपका प्रश्न", routine: "आपका दिन", indoor: "घर में साफ़ हवा", swaps: "टिकाऊ बदलाव",
     print: "यह योजना प्रिंट या सेव करें", forYou: "आपके घर के लिए", source: "स्रोत", assumption: "अनुमान पर आधारित आकलन, नीचे के आंकड़े देखें।",
     whatif: "यात्रा का तरीका बदलें तो?", commuteBy: "आने-जाने का साधन", hours: "घंटे के हिसाब से",
     hoursNote: "Open-Meteo (CAMS) के मॉडल वाले आंकड़े। घंटों की आपस में तुलना करें। स्थानीय हवा और ट्रैफ़िक अलग हो सकते हैं, इसलिए किसी घंटे को सुरक्षित मानने का वादा नहीं है।",
     lower: "कम", higher: "ज़्यादा", similar: "लगभग बराबर", now: "अभी", time: "समय",
     watch: "यह सामान्य मार्गदर्शन है, चिकित्सा सलाह नहीं। फेफड़े या हृदय की समस्या में अपने डॉक्टर की सलाह मानें।",
-    perYear: "किग्रा CO2e प्रति वर्ष", range: "दायरा", vsNow: "आपके मौजूदा साधन के मुकाबले", same: "मौजूदा साधन से कोई बदलाव नहीं।", less: "कम", more: "ज़्यादा", model: "मॉडल अनुमान",
+    perYear: "किग्रा CO2e प्रति वर्ष", range: "उदाहरण दायरा", rangeNote: "यह दायरा केवल उदाहरण के लिए एक अनुमान है, मापा या जांचा गया अनिश्चितता-मान नहीं।", vsNow: "आपके मौजूदा साधन के मुकाबले", same: "मौजूदा साधन से कोई बदलाव नहीं।", less: "कम", more: "ज़्यादा", model: "मॉडल अनुमान",
   },
 };
 
@@ -182,7 +185,7 @@ function renderWhatIf(plan, impact, L) {
   };
   sel.onchange = update;
   update();
-  $("impact-note").textContent = `${impact.note} ${L.range}: -30% to +30%.`;
+  $("impact-note").textContent = `${impact.note} ${L.range}: -30% to +30%. ${L.rangeNote}`;
 }
 
 function renderHours(air, L) {
@@ -219,6 +222,7 @@ function buildRequest() {
       home: { cooking: f.get("cooking"), purifier: f.has("purifier"), windows: f.get("windows") },
       budget: f.get("budget"),
       lang: f.get("lang") === "hi" ? "hi" : "en",
+      useAi: f.has("useai"),
       question: String(f.get("question") || "").trim(),
     },
   };
@@ -228,6 +232,7 @@ form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const body = buildRequest();
   lastLang = body.profile.lang;
+  lastUseAi = body.profile.useAi;
   lastMode = body.profile.commute.mode;
   if (!body.location.city && body.location.lat === undefined) {
     setStatus("Enter a city or area first.", true);
