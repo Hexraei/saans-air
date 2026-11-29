@@ -160,7 +160,7 @@ var GEO = "https://geocoding-api.open-meteo.com/v1/search";
 var AIR = "https://air-quality-api.open-meteo.com/v1/air-quality";
 var ATTRIBUTION = {
   source: "Open-Meteo Air Quality API (CAMS European/global model data)",
-  note: "Modelled estimate on a coarse grid, not a reading from a nearby monitoring station. Local levels can differ.",
+  note: "Modelled estimate on a coarse grid. Local levels can differ.",
   url: "https://open-meteo.com/en/docs/air-quality-api"
 };
 async function getJson(url, fetchImpl, timeoutMs = 8e3) {
@@ -286,6 +286,7 @@ Your job:
 2. For each pick write one short "note" (max 25 words) that ties the action to THIS household using facts in the data (commute, cooking, budget, the air values, and whether sensitive members live there). Never name or guess a medical condition, age group or diagnosis.
 3. Write a "headline" (max 14 words) and a "summary" (max 45 words) describing today's air for this household.
 Rules:
+- Write plain positive statements that say what is true. Never use contrast templates such as "this is X, not Y", "not just X but Y", "rather than" or "instead of".
 - Write in everyday words. Never copy field names or code-style identifiers such as us_aqi, oneWayKm or daysPerWeek. Say "air quality index", "your one-way commute" and so on.
 - Any number you write must be copied exactly from <data>. Never calculate, estimate or invent numbers, percentages, times or health effects.
 - Do not diagnose, prescribe, or promise health outcomes. Do not say any outdoor time is safe. Use relative words such as "lower" or "higher" only when data supports them.
@@ -451,8 +452,8 @@ var CATALOG = [
     source: null,
     cost: "free",
     applies: (c) => ELEVATED(c) && hasTrips(c) && c.window && c.windowLower,
-    en: { title: "Move trips you can postpone into the lower-PM2.5 hours", how: "The model shows lower fine-particle levels in the window below. Traffic and local conditions can differ, so treat it as a comparison, not a guarantee." },
-    hi: { title: "\u091C\u094B \u092F\u093E\u0924\u094D\u0930\u093E\u090F\u0902 \u091F\u093E\u0932\u0940 \u091C\u093E \u0938\u0915\u0947\u0902 \u0909\u0928\u094D\u0939\u0947\u0902 \u0938\u093E\u092B\u093C \u0918\u0902\u091F\u094B\u0902 \u092E\u0947\u0902 \u0915\u0930\u0947\u0902", how: "\u092E\u0949\u0921\u0932 \u0915\u0947 \u0905\u0928\u0941\u0938\u093E\u0930 \u0928\u0940\u091A\u0947 \u0926\u0940 \u0905\u0935\u0927\u093F \u092E\u0947\u0902 \u092C\u093E\u0930\u0940\u0915 \u0915\u0923 \u0915\u092E \u0939\u0948\u0902\u0964 \u091F\u094D\u0930\u0948\u092B\u093C\u093F\u0915 \u0914\u0930 \u0938\u094D\u0925\u093E\u0928\u0940\u092F \u0939\u093E\u0932\u093E\u0924 \u0905\u0932\u0917 \u0939\u094B \u0938\u0915\u0924\u0947 \u0939\u0948\u0902, \u0907\u0938\u0947 \u0924\u0941\u0932\u0928\u093E \u092E\u093E\u0928\u0947\u0902, \u0917\u093E\u0930\u0902\u091F\u0940 \u0928\u0939\u0940\u0902\u0964" }
+    en: { title: "Move trips you can postpone into the lower-PM2.5 hours", how: "The model shows lower fine-particle levels in the window below. Traffic and local conditions can differ, so read it as a comparison." },
+    hi: { title: "\u091C\u094B \u092F\u093E\u0924\u094D\u0930\u093E\u090F\u0902 \u091F\u093E\u0932\u0940 \u091C\u093E \u0938\u0915\u0947\u0902 \u0909\u0928\u094D\u0939\u0947\u0902 \u0938\u093E\u092B\u093C \u0918\u0902\u091F\u094B\u0902 \u092E\u0947\u0902 \u0915\u0930\u0947\u0902", how: "\u092E\u0949\u0921\u0932 \u0915\u0947 \u0905\u0928\u0941\u0938\u093E\u0930 \u0928\u0940\u091A\u0947 \u0926\u0940 \u0905\u0935\u0927\u093F \u092E\u0947\u0902 \u092C\u093E\u0930\u0940\u0915 \u0915\u0923 \u0915\u092E \u0939\u0948\u0902\u0964 \u091F\u094D\u0930\u0948\u092B\u093C\u093F\u0915 \u0914\u0930 \u0938\u094D\u0925\u093E\u0928\u0940\u092F \u0939\u093E\u0932\u093E\u0924 \u0905\u0932\u0917 \u0939\u094B \u0938\u0915\u0924\u0947 \u0939\u0948\u0902, \u0907\u0938\u0947 \u0924\u0941\u0932\u0928\u093E \u0915\u0947 \u0930\u0942\u092A \u092E\u0947\u0902 \u092A\u0922\u093C\u0947\u0902\u0964" }
   },
   {
     id: "r-respirator",
@@ -515,7 +516,7 @@ var CATALOG = [
     source: "epaClean",
     cost: "free",
     applies: (c) => c.aqi > 50,
-    en: { title: "Dust and mop with a damp cloth", how: "EPA suggests a damp cloth so settled particles do not go back into the air." },
+    en: { title: "Dust and mop with a damp cloth", how: "EPA suggests a damp cloth so settled particles stay out of the air." },
     hi: { title: "\u0917\u0940\u0932\u0947 \u0915\u092A\u0921\u093C\u0947 \u0938\u0947 \u0927\u0942\u0932 \u092A\u094B\u0902\u091B\u0947\u0902 \u0914\u0930 \u092A\u094B\u091B\u093E \u0932\u0917\u093E\u090F\u0902", how: "EPA \u0917\u0940\u0932\u093E \u0915\u092A\u0921\u093C\u093E \u0938\u0941\u091D\u093E\u0924\u093E \u0939\u0948 \u0924\u093E\u0915\u093F \u091C\u092E\u0947 \u0915\u0923 \u092B\u093F\u0930 \u0939\u0935\u093E \u092E\u0947\u0902 \u0928 \u0909\u0920\u0947\u0902\u0964" }
   },
   {

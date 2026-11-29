@@ -38,7 +38,7 @@ function stepItem(lead, action, why) {
   return li;
 }
 
-function renderChart(hourly) {
+function renderChart(hourly, win) {
   const vals = hourly.map((h) => h.pm2_5);
   const max = Math.max(1, ...vals.filter((v) => typeof v === "number"));
   const W = 720, H = 150, pad = 18, bw = (W - pad * 2) / hourly.length;
@@ -46,6 +46,17 @@ function renderChart(hourly) {
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("viewBox", `0 0 ${W} ${H + 22}`);
   svg.setAttribute("aria-hidden", "true");
+  if (win) {
+    const i0 = hourly.findIndex((h) => h.time >= win.start), i1 = hourly.findIndex((h) => h.time > win.end);
+    if (i0 >= 0) {
+      const last = i1 < 0 ? hourly.length : i1;
+      const band = document.createElementNS(NS, "rect");
+      band.setAttribute("x", pad + i0 * bw - 2); band.setAttribute("y", 0);
+      band.setAttribute("width", (last - i0) * bw + 2); band.setAttribute("height", H + 2); band.setAttribute("rx", 6);
+      band.setAttribute("fill", "#ffffff"); band.setAttribute("fill-opacity", ".14");
+      svg.append(band);
+    }
+  }
   hourly.forEach((h, i) => {
     if (typeof h.pm2_5 !== "number") return;
     const bh = Math.max(2, (h.pm2_5 / max) * H);
@@ -62,7 +73,7 @@ function renderChart(hourly) {
       t.setAttribute("x", pad + i * bw);
       t.setAttribute("y", H + 16);
       t.setAttribute("font-size", "11");
-      t.setAttribute("fill", "#5a6561");
+      t.setAttribute("fill", "#bcd3c8");
       t.textContent = hhmm(h.time);
       svg.append(t);
     }
@@ -75,7 +86,7 @@ function render({ air, impact, plan, source, model }) {
   impact.currentMode = lastMode;
   const c = air.current;
   $("aqi-num").textContent = c.usAqi;
-  $("aqi-badge").style.background = colorVar(c.usAqi);
+  $("aqi-card").style.background = colorVar(c.usAqi);
   $("aqi-place").textContent = air.place.name;
   $("aqi-cat").textContent = `${c.category.label}. ${c.category.advice}`;
   const poll = [["PM2.5", c.pm2_5], ["PM10", c.pm10], ["NO2", c.no2], ["O3", c.o3]]
@@ -83,9 +94,9 @@ function render({ air, impact, plan, source, model }) {
   $("aqi-poll").textContent = `${poll} (ug/m3). Model time ${air.observedAt?.replace("T", " ") ?? "unknown"}.`;
   $("aqi-note").textContent = air.attribution.note;
 
-  renderChart(air.hourly);
+  renderChart(air.hourly, air.cleanestWindow);
   const w = air.cleanestWindow, x = air.worstWindow;
-  const text = w ? `Lowest PM2.5 two hours: ${hhmm(w.start)} to ${hhmm(w.end)} (average PM2.5 ${w.meanPm25}). This is the lowest fine-particle window only. The AQI can stay high, so it does not mean the air is safe. ` : "";
+  const text = w ? `Lowest PM2.5 two hours: ${hhmm(w.start)} to ${hhmm(w.end)} (average PM2.5 ${w.meanPm25}). This compares fine particles only. The AQI can stay high in this window, so check it for the same hours. ` : "";
   const t2 = x ? `Worst two hours: ${hhmm(x.start)} to ${hhmm(x.end)} (average PM2.5 ${x.meanPm25}).` : "";
   $("chart-text").textContent = text + t2;
   $("chart").setAttribute("aria-label", `Hourly PM2.5 for the next 24 hours. ${text}${t2}`);
@@ -123,10 +134,10 @@ const UI = {
     question: "Your question", routine: "Your day", indoor: "Cleaner air at home", swaps: "Swaps that cut emissions",
     print: "Print or save this plan", forYou: "For your household", source: "Source", assumption: "Rough estimate with no source, see the numbers below.",
     whatif: "What if you travelled differently?", commuteBy: "Commute by", hours: "Hour by hour",
-    hoursNote: "Modelled values from Open-Meteo (CAMS). Compare hours with each other. Local air and traffic can differ, so this is not a promise that any hour is safe.",
+    hoursNote: "Modelled values from Open-Meteo (CAMS). Compare hours with each other. Local air and traffic can differ, so use these hours as a comparison.",
     lower: "lower", higher: "higher", similar: "about the same", now: "Now", time: "Time",
-    watch: "General guidance, not medical advice. Follow your clinician's advice for lung or heart conditions.",
-    perYear: "kg CO2e per year", range: "Illustrative range", rangeNote: "This band is an assumption for illustration, not a measured or validated uncertainty.", vsNow: "versus your current mode", same: "No change from your current mode.", less: "less", more: "more", model: "Modelled estimate",
+    watch: "General guidance for households. For lung or heart conditions, follow your clinician's advice.",
+    perYear: "kg CO2e per year", range: "Illustrative range", rangeNote: "This band is an assumption used for illustration and has no measured basis.", vsNow: "versus your current mode", same: "No change from your current mode.", less: "less", more: "more", model: "Modelled estimate",
   },
   hi: {
     ai: (m) => `Gemini (${m}) ने स्रोतों वाली तय सूची से ये क्रियाएं चुनीं और ऊपर के आंकड़ों से टिप्पणियां लिखीं।`,
@@ -135,10 +146,10 @@ const UI = {
     question: "आपका प्रश्न", routine: "आपका दिन", indoor: "घर में साफ़ हवा", swaps: "उत्सर्जन घटाने वाले बदलाव",
     print: "यह योजना प्रिंट या सेव करें", forYou: "आपके घर के लिए", source: "स्रोत", assumption: "बिना स्रोत का मोटा अनुमान, नीचे के आंकड़े देखें।",
     whatif: "यात्रा का तरीका बदलें तो?", commuteBy: "आने-जाने का साधन", hours: "घंटे के हिसाब से",
-    hoursNote: "Open-Meteo (CAMS) के मॉडल वाले आंकड़े। घंटों की आपस में तुलना करें। स्थानीय हवा और ट्रैफ़िक अलग हो सकते हैं, इसलिए किसी घंटे को सुरक्षित मानने का वादा नहीं है।",
+    hoursNote: "Open-Meteo (CAMS) के मॉडल वाले आंकड़े। घंटों की आपस में तुलना करें। स्थानीय हवा और ट्रैफ़िक अलग हो सकते हैं, इसलिए इन घंटों को तुलना के लिए पढ़ें।",
     lower: "कम", higher: "ज़्यादा", similar: "लगभग बराबर", now: "अभी", time: "समय",
-    watch: "यह सामान्य मार्गदर्शन है, चिकित्सा सलाह नहीं। फेफड़े या हृदय की समस्या में अपने डॉक्टर की सलाह मानें।",
-    perYear: "किग्रा CO2e प्रति वर्ष", range: "उदाहरण दायरा", rangeNote: "यह दायरा केवल उदाहरण के लिए एक अनुमान है, मापा या जांचा गया अनिश्चितता-मान नहीं।", vsNow: "आपके मौजूदा साधन के मुकाबले", same: "मौजूदा साधन से कोई बदलाव नहीं।", less: "कम", more: "ज़्यादा", model: "मॉडल अनुमान",
+    watch: "यह घरों के लिए सामान्य मार्गदर्शन है। फेफड़े या हृदय की समस्या में अपने डॉक्टर की सलाह मानें।",
+    perYear: "किग्रा CO2e प्रति वर्ष", range: "उदाहरण दायरा", rangeNote: "यह दायरा उदाहरण के लिए लिया गया एक अनुमान है और इसका कोई मापा आधार नहीं है।", vsNow: "आपके मौजूदा साधन के मुकाबले", same: "मौजूदा साधन से कोई बदलाव नहीं।", less: "कम", more: "ज़्यादा", model: "मॉडल अनुमान",
   },
 };
 
@@ -183,8 +194,16 @@ function renderWhatIf(plan, impact, L) {
     $("whatif-out").textContent = lead + (row.mode === current ? L.same
       : `${Math.abs(diff)} kg ${diff > 0 ? L.less : L.more} ${L.vsNow}.`);
   };
-  sel.onchange = update;
-  update();
+  const bars = $("modebars");
+  const maxKg = Math.max(1, ...table.map((m) => m.kg));
+  const drawBars = () => bars.replaceChildren(...table.map((m) => {
+    const row = el("div", undefined, "mb" + (m.mode === current ? " cur" : "") + (m.mode === sel.value ? " sel" : ""));
+    const bar = el("span", undefined, "bar"); const fill = document.createElement("i"); fill.style.width = Math.max(2, (m.kg / maxKg) * 100) + "%"; bar.append(fill);
+    row.append(el("span", m.label), bar, el("b", String(m.kg)));
+    return row;
+  }));
+  sel.onchange = () => { update(); drawBars(); };
+  update(); drawBars();
   $("impact-note").textContent = `${impact.note} ${L.range}: -30% to +30%. ${L.rangeNote}`;
 }
 
@@ -266,7 +285,7 @@ $("geo").addEventListener("click", () => {
       $("place").placeholder = "Using your current location";
       setStatus("Location set. Press Make my plan.");
     },
-    () => setStatus("Location was not shared. Type a city instead.", true),
+    () => setStatus("Location access was declined. Type a city to continue.", true),
     { timeout: 8000, maximumAge: 600000 },
   );
 });

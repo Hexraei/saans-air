@@ -11,16 +11,19 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="top">
-    <h1>Saans</h1>
-    <p>Check the air where you live and get a plan for the day.</p>
+  <header class="hero">
+    <div class="wrap">
+      <p class="brand">Saans</p>
+      <h1>How is the air at home today?</h1>
+      <p class="lead">Enter your city and a few details about your household. You get a plan for the day with the air quality, the cleaner hours and ways to cut emissions.</p>
+    </div>
   </header>
 
-  <main id="main" class="layout">
-    <form id="form" class="card" novalidate>
-      <h2>Your details</h2>
-
-      <div class="field">
+  <main id="main" class="wrap stack">
+    <form id="form" class="panel" novalidate>
+      <h2 class="sr">Your details</h2>
+      <div class="f-col">
+        <div class="field">
         <label for="place">City or area</label>
         <div class="row">
           <input id="place" name="place" type="text" autocomplete="off" maxlength="80" placeholder="Delhi" required>
@@ -29,14 +32,21 @@
         <p class="hint" id="place-hint">Add a state or country if the wrong place comes up, for example "Springfield, Illinois".</p>
       </div>
 
-      <fieldset>
+      
+        <fieldset>
         <legend>Who is at home</legend>
         <label class="check"><input type="checkbox" name="children"> Children</label>
         <label class="check"><input type="checkbox" name="elderly"> Older adults</label>
         <label class="check"><input type="checkbox" name="respiratory"> Someone with a lung or heart condition</label>
       </fieldset>
-
-      <div class="grid g1">
+        <div class="field">
+        <label for="question">Anything specific? <span class="opt">(optional)</span></label>
+        <textarea id="question" name="question" rows="2" maxlength="300" placeholder="Example: Can I air the kitchen after cooking?"></textarea>
+      </div>
+      </div>
+      <div class="f-col">
+        <h3 class="f-title">Daily routine</h3>
+        <div class="grid g1">
         <div class="field">
           <label for="mode">How you commute</label>
           <select id="mode" name="mode">
@@ -60,7 +70,8 @@
         </div>
       </div>
 
-      <div class="grid g2">
+      
+        <div class="grid g2">
         <div class="field">
           <label for="cooking">Cooking fuel</label>
           <select id="cooking" name="cooking">
@@ -91,22 +102,20 @@
         </div>
       </div>
 
-      <label class="check"><input type="checkbox" name="purifier"> I already have an air purifier</label>
-
-      <div class="field">
+      
+        <label class="check"><input type="checkbox" name="purifier"> I already have an air purifier</label>
+        <div class="field">
         <label for="lang">Language of the plan</label>
         <select id="lang" name="lang"><option value="en">English</option><option value="hi" lang="hi">हिन्दी</option></select>
       </div>
-
-      <div class="field">
-        <label for="question">Anything specific? <span class="opt">(optional)</span></label>
-        <textarea id="question" name="question" rows="2" maxlength="300" placeholder="Example: Can I air the kitchen after cooking?"></textarea>
       </div>
-
-      <label class="check"><input type="checkbox" name="useai" aria-describedby="ai-disclosure"> Use Gemini to write household notes (off by default)</label>
-      <p class="hint" id="ai-disclosure">Off means nothing is sent to Gemini and you get the standard plan. If you turn it on, we send Google's Gemini API your city, commute, cooking, windows, budget and your question. Who lives at home goes as one yes or no, never which person or condition. On Google's free tier, prompts may be used to improve Google products. Please leave names, addresses and health details out of the question box.</p>
-
-      <button type="submit" id="go">Make my plan</button>
+      <div class="f-foot">
+        <div class="ai-box">
+          <label class="check"><input type="checkbox" name="useai" aria-describedby="ai-disclosure"> Use Gemini to write household notes (off by default)</label>
+      <p class="hint" id="ai-disclosure">With the box unticked you get the standard plan and Gemini receives no data. If you turn it on, we send Google's Gemini API your city, commute, cooking, windows, budget and your question. Who lives at home goes as a single yes or no that covers all members. On Google's free tier, prompts may be used to improve Google products. Please leave names, addresses and health details out of the question box.</p>
+        </div>
+        <button type="submit" id="go">Make my plan</button>
+      </div>
     </form>
 
     <div class="out">
@@ -126,7 +135,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="chart-card">
         <h3>Next 24 hours (fine particles, PM2.5)</h3>
         <div id="chart" role="img" aria-label=""></div>
         <p id="chart-text" class="hint"></p>
@@ -140,23 +149,24 @@
         <p id="p-qa" class="qa" hidden></p>
         <button type="button" id="print" class="ghost">Print or save this plan</button>
 
-        <h4 id="h-routine">Your day</h4>
-        <ol id="p-routine" class="steps"></ol>
-        <h4 id="h-indoor">Cleaner air at home</h4>
-        <ul id="p-indoor" class="steps"></ul>
-        <h4 id="h-swaps">Sustainable swaps</h4>
-        <ul id="p-swaps" class="steps"></ul>
+        <div class="pcols"><section><h4 id="h-routine">Your day</h4>
+        <ol id="p-routine" class="steps"></ol></section>
+        <section><h4 id="h-indoor">Cleaner air at home</h4>
+        <ul id="p-indoor" class="steps"></ul></section>
+        <section><h4 id="h-swaps">Swaps that cut emissions</h4>
+        <ul id="p-swaps" class="steps"></ul></section></div>
       </div>
 
       <div class="card" id="whatif-card" hidden>
         <h3 id="h-whatif">What if you travelled differently?</h3>
         <label for="whatif" id="l-whatif">Commute by</label>
         <select id="whatif"></select>
+        <div id="modebars" aria-hidden="true"></div>
         <p id="whatif-out" role="status" aria-live="polite" class="whatif"></p>
         <p id="impact-note" class="hint"></p>
       </div>
 
-      <div class="card">
+      <div class="card" id="hours-card">
         <h3 id="h-hours">Hour by hour</h3>
         <p id="hours-note" class="hint"></p>
         <table id="hours" class="impact">
@@ -172,7 +182,7 @@
   </main>
 
   <footer>
-    <p>Air data: <a href="https://open-meteo.com/en/docs/air-quality-api" rel="noopener">Open-Meteo</a> (CAMS model). It is a modelled estimate, not a nearby monitor reading. AQI categories follow the US EPA scale. Not medical advice.</p>
+    <p>Air data: <a href="https://open-meteo.com/en/docs/air-quality-api" rel="noopener">Open-Meteo</a> (CAMS model). The values are a modelled estimate on a coarse grid, and local readings can differ. AQI categories follow the US EPA scale. General guidance only.</p>
   </footer>
   <script type="module" src="/app.js"></script>
 </body>
