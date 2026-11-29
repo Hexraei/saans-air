@@ -241,6 +241,7 @@ form.addEventListener("submit", async (e) => {
   }
   const btn = $("go");
   btn.disabled = true;
+  $("results").hidden = true;
   setStatus("Reading today's air and writing your plan. This takes a few seconds.");
   try {
     const res = await fetch("/api/plan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
