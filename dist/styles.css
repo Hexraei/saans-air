@@ -98,3 +98,7 @@ legend { font-weight: 600; font-size: .92rem; }
 .top { padding-block: 1.75rem .25rem; }
 body > header.top { padding-bottom: 0; }
 #form .grid > .field { margin-bottom: .35rem; }
+
+input[type=checkbox] { border-radius: .3rem; }
+input[type=checkbox]:checked { background-image: var(--pico-icon-checkbox); }
+fieldset legend { font-weight: 600; margin-bottom: .4rem; }
