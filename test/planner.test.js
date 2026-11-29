@@ -122,3 +122,10 @@ test("Gemini input carries one broad sensitive flag, never which condition", () 
   assert.equal(data.household_has_sensitive_members, true);
   assert.ok(!/respiratory|elderly|children/.test(text));
 });
+
+import { cleanNote } from "../lib/planner.js";
+test("notes that leak raw field names are dropped", () => {
+  assert.equal(cleanNote("Your commute covers oneWayKm of 10", "10"), "");
+  assert.equal(cleanNote("Air is bad: us_aqi is 227", "227"), "");
+  assert.equal(cleanNote("Keep the windows closed today.", ""), "Keep the windows closed today.");
+});
