@@ -117,11 +117,11 @@ function render({ air, impact, plan, source, model }) {
 
 const UI = {
   en: {
-    ai: (m) => `Actions come from a vetted list with sources. Gemini (${m}) picked and personalised them from the data above.`,
-    rules: "Rule-based plan: the AI service was unavailable. The same vetted actions are shown without personal notes.",
-    noAi: "AI personalisation was switched off, so nothing was sent to Gemini. These are the vetted actions without personal notes.",
-    question: "Your question", routine: "Your day", indoor: "Cleaner air at home", swaps: "Sustainable swaps",
-    print: "Print or save this plan", forYou: "For your household", source: "Source", assumption: "Assumption-based estimate, see the numbers below.",
+    ai: (m) => `Gemini (${m}) chose these actions from a fixed list with sources and wrote the notes from the data above.`,
+    rules: "Gemini was unavailable, so this is the standard plan without household notes.",
+    noAi: "Gemini is off, so nothing was sent to it. This is the standard plan without household notes.",
+    question: "Your question", routine: "Your day", indoor: "Cleaner air at home", swaps: "Swaps that cut emissions",
+    print: "Print or save this plan", forYou: "For your household", source: "Source", assumption: "Rough estimate with no source, see the numbers below.",
     whatif: "What if you travelled differently?", commuteBy: "Commute by", hours: "Hour by hour",
     hoursNote: "Modelled values from Open-Meteo (CAMS). Compare hours with each other. Local air and traffic can differ, so this is not a promise that any hour is safe.",
     lower: "lower", higher: "higher", similar: "about the same", now: "Now", time: "Time",
@@ -129,11 +129,11 @@ const UI = {
     perYear: "kg CO2e per year", range: "Illustrative range", rangeNote: "This band is an assumption for illustration, not a measured or validated uncertainty.", vsNow: "versus your current mode", same: "No change from your current mode.", less: "less", more: "more", model: "Modelled estimate",
   },
   hi: {
-    ai: (m) => `क्रियाएं स्रोतों वाली जांची हुई सूची से हैं। ऊपर के आंकड़ों से Gemini (${m}) ने उन्हें चुना और आपके घर के अनुसार जोड़ा।`,
-    rules: "नियम-आधारित योजना: AI सेवा उपलब्ध नहीं थी। वही जांची हुई क्रियाएं बिना व्यक्तिगत टिप्पणी के दिखाई गई हैं।",
-    noAi: "AI वैयक्तिकरण बंद था, इसलिए Gemini को कुछ नहीं भेजा गया। ये बिना व्यक्तिगत टिप्पणी की जांची हुई क्रियाएं हैं।",
-    question: "आपका प्रश्न", routine: "आपका दिन", indoor: "घर में साफ़ हवा", swaps: "टिकाऊ बदलाव",
-    print: "यह योजना प्रिंट या सेव करें", forYou: "आपके घर के लिए", source: "स्रोत", assumption: "अनुमान पर आधारित आकलन, नीचे के आंकड़े देखें।",
+    ai: (m) => `Gemini (${m}) ने स्रोतों वाली तय सूची से ये क्रियाएं चुनीं और ऊपर के आंकड़ों से टिप्पणियां लिखीं।`,
+    rules: "Gemini उपलब्ध नहीं था, इसलिए यह घर की टिप्पणियों के बिना सामान्य योजना है।",
+    noAi: "Gemini बंद है, इसलिए उसे कुछ नहीं भेजा गया। यह घर की टिप्पणियों के बिना सामान्य योजना है।",
+    question: "आपका प्रश्न", routine: "आपका दिन", indoor: "घर में साफ़ हवा", swaps: "उत्सर्जन घटाने वाले बदलाव",
+    print: "यह योजना प्रिंट या सेव करें", forYou: "आपके घर के लिए", source: "स्रोत", assumption: "बिना स्रोत का मोटा अनुमान, नीचे के आंकड़े देखें।",
     whatif: "यात्रा का तरीका बदलें तो?", commuteBy: "आने-जाने का साधन", hours: "घंटे के हिसाब से",
     hoursNote: "Open-Meteo (CAMS) के मॉडल वाले आंकड़े। घंटों की आपस में तुलना करें। स्थानीय हवा और ट्रैफ़िक अलग हो सकते हैं, इसलिए किसी घंटे को सुरक्षित मानने का वादा नहीं है।",
     lower: "कम", higher: "ज़्यादा", similar: "लगभग बराबर", now: "अभी", time: "समय",
