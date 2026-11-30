@@ -7,7 +7,7 @@ import { createHandlers } from "./lib/handlers.js";
 
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "public");
 const { air, plan } = createHandlers();
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 
 export const server = http.createServer(async (req, res) => {
   const path = new URL(req.url, "http://x").pathname;

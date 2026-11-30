@@ -225,7 +225,7 @@ function renderHours(air, L) {
 
 function rowOf(...cells) {
   const tr = document.createElement("tr");
-  cells.forEach((c, i) => tr.append(el(i === 0 ? "th" : "td", String(c)), ));
+  cells.forEach((c, i) => tr.append(el(i === 0 ? "th" : "td", String(c))));
   tr.firstChild.setAttribute("scope", "row");
   return tr;
 }
